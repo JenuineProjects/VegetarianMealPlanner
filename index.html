@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetarian Meal Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ee5a5a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+        }
+
+        .search-filter-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            outline: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .clear-btn {
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .clear-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .filter-section h3 {
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            padding: 8px 12px;
+            border: 2px solid rgba(255,255,255,0.5);
+            background: transparent;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .filter-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+
+        .content-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .day-display {
+            text-align: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .meals-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .backup-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            font-style: italic;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .main-pick-label {
+            color: #27ae60;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .meal-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .meal-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lunch-section h2 {
+            color: #f39c12;
+            border-color: #f39c12;
+        }
+
+        .dinner-section h2 {
+            color: #9b59b6;
+            border-color: #9b59b6;
+        }
+
+        .recipe-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .lunch-section .recipe-card {
+            border-left-color: #f39c12;
+        }
+
+        .dinner-section .recipe-card {
+            border-left-color: #9b59b6;
+        }
+
+        .recipe-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .recipe-card h3 {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        .recipe-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .ingredients-preview {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .ingredients-preview strong {
+            color: #2c3e50;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 5px;
+            margin-bottom: 10px;
+        }
+
+        .tag-healthy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .tag-quick {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .tag-pasta {
+            background: #e2e3f3;
+            color: #383d8a;
+        }
+
+        .tag-comfort {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .tag-sweet {
+            background: #fce4ec;
+            color: #880e4f;
+        }
+
+        .tag-savoury {
+            background: #fff8e1;
+            color: #ff6f00;
+        }
+
+        .tag-snack {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .tag-easy-dinner {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .tag-fancy {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .tag-guests {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .tag-pick-me-up {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .tag-detox {
+            background: #e0f2f1;
+            color: #00695c;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .expand-btn:hover {
+            color: #764ba2;
+        }
+
+        .full-recipe {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .full-recipe.show {
+            display: block;
+        }
+
+        .full-recipe h4 {
+            color: #2c3e50;
+            margin: 15px 0 10px 0;
+        }
+
+        .full-recipe ul, .full-recipe ol {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-top: 40px;
+        }
+
+        footer p {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 992px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .search-filter-container {
+                position: static;
+            }
+
+            .filter-tags {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .meals-container {
+                grid-template-columns: 1fr;
+            }
+
+            .meal-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vegetarian Meal Planner</h1>
+            <p>Healthy, delicious meal ideas for every day of the week</p>
+        </header>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="generateNewMeals()">Generate New Suggestions</button>
+            <button class="btn btn-secondary" onclick="showAllRecipes()">View All Recipes</button>
+        </div>
+
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="search-filter-container">
+                    <div class="search-box">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search recipes..." oninput="filterRecipes()">
+                        <button class="clear-btn" onclick="clearFilters()">Clear All</button>
+                    </div>
+                    <div class="filter-section">
+                        <h3>Filter by Category</h3>
+                        <div class="filter-tags">
+                            <button class="filter-btn" data-filter="sweet" onclick="toggleFilter(this)">Sweet</button>
+                            <button class="filter-btn" data-filter="savoury" onclick="toggleFilter(this)">Savoury</button>
+                            <button class="filter-btn" data-filter="snack" onclick="toggleFilter(this)">Quick Snack</button>
+                            <button class="filter-btn" data-filter="easy-dinner" onclick="toggleFilter(this)">Easy Dinner</button>
+                            <button class="filter-btn" data-filter="fancy" onclick="toggleFilter(this)">Something Fancy</button>
+                            <button class="filter-btn" data-filter="guests" onclick="toggleFilter(this)">Having Guests</button>
+                            <button class="filter-btn" data-filter="pick-me-up" onclick="toggleFilter(this)">Pick-Me-Up</button>
+                            <button class="filter-btn" data-filter="detox" onclick="toggleFilter(this)">Detox</button>
+                            <button class="filter-btn" data-filter="comfort" onclick="toggleFilter(this)">Comfort Food</button>
+                            <button class="filter-btn" data-filter="healthy" onclick="toggleFilter(this)">Healthy</button>
+                            <button class="filter-btn" data-filter="quick" onclick="toggleFilter(this)">Quick</button>
+                            <button class="filter-btn" data-filter="pasta" onclick="toggleFilter(this)">Pasta</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="day-display" id="dayDisplay"></div>
+
+                <div class="meals-container">
+                    <div class="meal-section lunch-section">
+                        <h2><span>&#9728;</span> Lunch Ideas</h2>
+                        <div id="lunchContainer"></div>
+                    </div>
+
+                    <div class="meal-section dinner-section">
+                        <h2><span>&#9790;</span> Dinner Ideas</h2>
+                        <div id="dinnerContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Recipes sourced from: Emma's Vegetarian Cookbook, Low Budget Vegetarian Cooking, BBC Good Food, Veggie Happy Recipe Book, and Novae Vegetarian Recipe Book</p>
+        </footer>
+    </div>
+
+    <script>
+        const lunchRecipes = [
+            {
+                name: "Mediterranean Hummus Bowl",
+                time: "10 mins",
+                difficulty: "Easy",
+                servings: "1",
+                tags: ["healthy", "quick", "snack", "detox"],
+                description: "Creamy homemade hummus served with fresh vegetables, olives, and warm pita bread.",
+                keyIngredients: "Chickpeas, garlic, lemon, cucumber, tomatoes, pita bread",
+                ingredients: [
+                    "1 can chickpeas (drained, save liquid)",
+                    "2 garlic cloves",
+                    "Juice of 1/2 lemon",
+                    "Salt, pepper, paprika to taste",
+                    "Fresh vegetables for dipping",
+                    "Pita bread"
+                ],
+                steps: [
+                    "Drain chickpeas but save the liquid in a glass.",
+                    "Put garlic and chickpeas in a blender or tall measuring cup.",
+                    "Squeeze lemon juice in and blend, adding chickpea liquid gradually until smooth.",
+                    "Season with salt, pepper and paprika.",
+                    "Serve with fresh cut vegetables and warm pita bread."
+                ]
+            },
+            {
+                name: "5-Minute Fresh Salad",
+                time: "5 mins",
+                difficulty: "Easy",
+                servings: "1",
+                tags: ["healthy", "quick", "detox", "snack"],
+                description: "A quick and nutritious salad with avocado, fresh vegetables, and balsamic dressing.",
+                keyIngredients: "Mixed leaves, avocado, cucumber, mushroom, cherry tomatoes",
+                ingredients: [
+                    "Leaf salad of your choice",
+                    "1/4 avocado",
+                    "7.5 cm cucumber",
+                    "1 mushroom",
+                    "5 cherry tomatoes",
+                    "Olive oil and balsamic vinegar"
+                ],
+                steps: [
+                    "Wash and dry salad leaves, cucumber, mushroom, and tomatoes.",
+                    "Cut cucumber in half lengthwise, then cube.",
+                    "Slice mushroom and halve cherry tomatoes.",
+                    "Slice avocado.",
+                    "Assemble in a bowl and drizzle with olive oil and balsamic vinegar."
+                ]
+            },
+            {
+                name: "Sweet Potato & Carrot Soup",
+                time: "60 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["healthy", "comfort", "savoury", "guests"],
+                description: "A warming, creamy soup packed with vitamins from sweet potatoes and carrots.",
+                keyIngredients: "Sweet potatoes, carrots, onion, vegetable stock",
+                ingredients: [
+                    "1 onion",
+                    "Butter",
+                    "5 sweet potatoes, peeled and cubed",
+                    "5 carrots, cubed",
+                    "2 tbsp vegetable stock",
+                    "Salt and pepper",
+                    "1 tbsp flour"
+                ],
+                steps: [
+                    "Chop and saute the onion in butter in a big pot.",
+                    "Add sweet potatoes and carrots, cook until slightly softened.",
+                    "Add boiling water with veggie stock to cover vegetables.",
+                    "Season and simmer until vegetables are tender.",
+                    "Blend until smooth. Enjoy!"
+                ]
+            },
+            {
+                name: "Shakshuka",
+                time: "15 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "savoury", "easy-dinner"],
+                description: "Middle Eastern eggs poached in a spiced tomato and pepper sauce.",
+                keyIngredients: "Eggs, tomatoes, peppers, spices",
+                ingredients: [
+                    "4 tomatoes",
+                    "1 pepper",
+                    "4-6 eggs",
+                    "Salt and pepper",
+                    "Optional: cumin, paprika"
+                ],
+                steps: [
+                    "Cut tomatoes and pepper into chunks.",
+                    "Saute in a pan until softened.",
+                    "Make wells and crack eggs into the mixture.",
+                    "Cover and cook until eggs are set.",
+                    "Season with salt and pepper."
+                ]
+            },
+            {
+                name: "Panzanella (Italian Bread Salad)",
+                time: "15 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "savoury"],
+                description: "A refreshing Italian salad with crispy bread, tomatoes, and fresh basil.",
+                keyIngredients: "Bread, cherry tomatoes, cucumber, red onion, basil",
+                ingredients: [
+                    "200g bread cut into croutons",
+                    "1 tbsp olive oil",
+                    "300g cherry tomatoes, halved",
+                    "1/2 red onion, sliced",
+                    "1/2 cucumber, diced",
+                    "Fresh basil leaves",
+                    "Balsamic vinaigrette"
+                ],
+                steps: [
+                    "Toast bread cubes in olive oil until golden (6 mins).",
+                    "Whisk vinaigrette ingredients.",
+                    "Combine croutons, tomatoes, cucumber, onion in a bowl.",
+                    "Drizzle with dressing and top with fresh basil."
+                ]
+            },
+            {
+                name: "Greek Split Pea Soup",
+                time: "45 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "savoury", "detox"],
+                description: "A hearty traditional Greek soup made with yellow split peas and herbs.",
+                keyIngredients: "Yellow split peas, onion, olive oil, lemon, oregano",
+                ingredients: [
+                    "1 cup yellow split peas",
+                    "1 onion, diced",
+                    "2 tbsp olive oil",
+                    "4 cups water",
+                    "Juice of 1 lemon",
+                    "Oregano, salt, pepper"
+                ],
+                steps: [
+                    "Rinse split peas thoroughly.",
+                    "Saute onion in olive oil until soft.",
+                    "Add split peas and water, bring to boil.",
+                    "Simmer 40 mins until peas are tender.",
+                    "Blend partially for texture, add lemon and seasonings."
+                ]
+            },
+            {
+                name: "Vegetable Miso Soup",
+                time: "20 mins",
+                difficulty: "Easy",
+                servings: "2",
+                tags: ["healthy", "quick", "detox", "comfort"],
+                description: "A light, nourishing Japanese soup with vegetables and umami-rich miso.",
+                keyIngredients: "Miso paste, vegetables, spring onions, seaweed (optional)",
+                ingredients: [
+                    "2 tbsp miso paste",
+                    "4 cups water",
+                    "Mixed vegetables (carrots, cabbage, mushrooms)",
+                    "Spring onions",
+                    "Optional: seaweed, sesame seeds"
+                ],
+                steps: [
+                    "Bring water to a simmer.",
+                    "Add chopped vegetables and cook until tender.",
+                    "Remove from heat, stir in miso paste.",
+                    "Garnish with spring onions and serve."
+                ]
+            },
+            {
+                name: "Pea Guacamole with Crudites",
+                time: "15 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "snack", "detox"],
+                description: "A lighter twist on guacamole using fresh peas, perfect with veggie sticks.",
+                keyIngredients: "Peas, lime, red onion, tomato, coriander",
+                ingredients: [
+                    "270g fresh or frozen peas",
+                    "2 tbsp lime juice",
+                    "2 tbsp olive oil",
+                    "1 red onion, diced",
+                    "1 tomato, diced",
+                    "Fresh coriander"
+                ],
+                steps: [
+                    "Cook peas until soft, reserve some for garnish.",
+                    "Blend peas with 3 tbsp cooking water until smooth.",
+                    "Add lime juice, olive oil, and spices.",
+                    "Stir in diced tomato, onion, and coriander.",
+                    "Serve with vegetable crudites."
+                ]
+            },
+            {
+                name: "Caprese Avocado Toast",
+                time: "10 mins",
+                difficulty: "Easy",
+                servings: "2",
+                tags: ["quick", "snack", "savoury", "pick-me-up"],
+                description: "Crispy toast topped with creamy avocado, fresh mozzarella, and ripe tomatoes.",
+                keyIngredients: "Sourdough bread, avocado, mozzarella, tomatoes, basil",
+                ingredients: [
+                    "2 slices sourdough bread",
+                    "1 ripe avocado",
+                    "125g fresh mozzarella, sliced",
+                    "2 tomatoes, sliced",
+                    "Fresh basil leaves",
+                    "Balsamic glaze",
+                    "Salt, pepper, olive oil"
+                ],
+                steps: [
+                    "Toast the bread until golden and crispy.",
+                    "Mash avocado with salt and pepper.",
+                    "Spread avocado on toast.",
+                    "Layer with mozzarella and tomato slices.",
+                    "Top with basil, drizzle with olive oil and balsamic glaze."
+                ]
+            },
+            {
+                name: "Energy Balls",
+                time: "15 mins",
+                difficulty: "Easy",
+                servings: "12",
+                tags: ["sweet", "snack", "healthy", "pick-me-up"],
+                description: "No-bake energy bites packed with oats, nut butter, and honey for a quick boost.",
+                keyIngredients: "Oats, peanut butter, honey, chocolate chips, flaxseed",
+                ingredients: [
+                    "1 cup rolled oats",
+                    "1/2 cup peanut butter",
+                    "1/3 cup honey",
+                    "1/4 cup chocolate chips",
+                    "2 tbsp ground flaxseed",
+                    "1 tsp vanilla extract"
+                ],
+                steps: [
+                    "Mix all ingredients in a large bowl until combined.",
+                    "Refrigerate for 30 mins to firm up.",
+                    "Roll into small balls using your hands.",
+                    "Store in fridge for up to a week.",
+                    "Enjoy as a quick snack or energy boost."
+                ]
+            },
+            {
+                name: "Greek Yogurt Parfait",
+                time: "5 mins",
+                difficulty: "Easy",
+                servings: "1",
+                tags: ["sweet", "quick", "healthy", "pick-me-up", "snack"],
+                description: "Layers of creamy yogurt, crunchy granola, and fresh berries.",
+                keyIngredients: "Greek yogurt, granola, mixed berries, honey",
+                ingredients: [
+                    "200g Greek yogurt",
+                    "50g granola",
+                    "100g mixed berries",
+                    "1 tbsp honey",
+                    "Mint leaves for garnish"
+                ],
+                steps: [
+                    "Layer half the yogurt in a glass or bowl.",
+                    "Add half the granola and berries.",
+                    "Repeat layers.",
+                    "Drizzle with honey and garnish with mint.",
+                    "Serve immediately for best crunch."
+                ]
+            },
+            {
+                name: "Spinach & Feta Quesadilla",
+                time: "15 mins",
+                difficulty: "Easy",
+                servings: "2",
+                tags: ["quick", "savoury", "snack", "comfort"],
+                description: "Crispy tortilla filled with wilted spinach, crumbled feta, and melted cheese.",
+                keyIngredients: "Flour tortillas, spinach, feta, mozzarella, garlic",
+                ingredients: [
+                    "2 large flour tortillas",
+                    "100g fresh spinach",
+                    "75g feta cheese, crumbled",
+                    "75g mozzarella, grated",
+                    "1 garlic clove, minced",
+                    "Butter for cooking"
+                ],
+                steps: [
+                    "Wilt spinach in a pan with garlic, set aside.",
+                    "Place tortilla in pan, add cheeses and spinach to half.",
+                    "Fold and cook until golden on both sides.",
+                    "Cut into wedges and serve with salsa.",
+                    "Enjoy while hot and melty."
+                ]
+            },
+            {
+                name: "Watermelon Feta Salad",
+                time: "10 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "fancy", "guests", "detox"],
+                description: "A refreshing summer salad combining sweet watermelon with salty feta and mint.",
+                keyIngredients: "Watermelon, feta cheese, mint, red onion, lime",
+                ingredients: [
+                    "500g watermelon, cubed",
+                    "150g feta cheese, cubed",
+                    "1/4 red onion, thinly sliced",
+                    "Fresh mint leaves",
+                    "Juice of 1 lime",
+                    "2 tbsp olive oil",
+                    "Black pepper"
+                ],
+                steps: [
+                    "Arrange watermelon cubes on a serving platter.",
+                    "Scatter feta and red onion over the watermelon.",
+                    "Tear mint leaves and sprinkle on top.",
+                    "Whisk lime juice and olive oil, drizzle over salad.",
+                    "Season with black pepper and serve chilled."
+                ]
+            },
+            {
+                name: "Stuffed Bell Peppers",
+                time: "45 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["healthy", "savoury", "easy-dinner", "guests"],
+                description: "Colourful bell peppers filled with quinoa, black beans, and Mexican spices.",
+                keyIngredients: "Bell peppers, quinoa, black beans, corn, cheese",
+                ingredients: [
+                    "4 bell peppers",
+                    "1 cup cooked quinoa",
+                    "1 can black beans, drained",
+                    "1 cup corn kernels",
+                    "100g cheddar cheese, grated",
+                    "1 tsp cumin",
+                    "Salsa and sour cream to serve"
+                ],
+                steps: [
+                    "Cut tops off peppers and remove seeds.",
+                    "Mix quinoa, beans, corn, half the cheese, and spices.",
+                    "Stuff peppers with the mixture.",
+                    "Bake at 180°C for 30 mins.",
+                    "Top with remaining cheese and bake 5 more mins."
+                ]
+            },
+            {
+                name: "Bruschetta",
+                time: "15 mins",
+                difficulty: "Easy",
+                servings: "6",
+                tags: ["quick", "snack", "savoury", "guests", "fancy"],
+                description: "Classic Italian appetizer with fresh tomatoes, basil, and garlic on crusty bread.",
+                keyIngredients: "Baguette, tomatoes, garlic, basil, olive oil",
+                ingredients: [
+                    "1 baguette, sliced",
+                    "4 ripe tomatoes, diced",
+                    "2 garlic cloves, minced",
+                    "Fresh basil, chopped",
+                    "3 tbsp olive oil",
+                    "1 tbsp balsamic vinegar",
+                    "Salt and pepper"
+                ],
+                steps: [
+                    "Toast baguette slices until golden.",
+                    "Mix tomatoes, garlic, basil, oil, and vinegar.",
+                    "Season with salt and pepper.",
+                    "Spoon tomato mixture onto toasted bread.",
+                    "Serve immediately."
+                ]
+            },
+            {
+                name: "Green Smoothie Bowl",
+                time: "10 mins",
+                difficulty: "Easy",
+                servings: "1",
+                tags: ["healthy", "quick", "sweet", "detox", "pick-me-up"],
+                description: "A thick, nutritious smoothie bowl topped with fresh fruits and seeds.",
+                keyIngredients: "Spinach, banana, mango, almond milk, granola",
+                ingredients: [
+                    "1 cup spinach",
+                    "1 frozen banana",
+                    "1/2 cup frozen mango",
+                    "1/2 cup almond milk",
+                    "Toppings: granola, chia seeds, sliced fruit, coconut"
+                ],
+                steps: [
+                    "Blend spinach, banana, mango, and almond milk until thick.",
+                    "Pour into a bowl.",
+                    "Arrange toppings in rows on top.",
+                    "Eat immediately with a spoon.",
+                    "Add honey if extra sweetness is desired."
+                ]
+            },
+            {
+                name: "Cheese & Onion Pasties",
+                time: "50 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["savoury", "comfort", "snack"],
+                description: "Flaky pastry parcels filled with cheese, potato, and caramelised onion.",
+                keyIngredients: "Puff pastry, cheddar, potato, onion, herbs",
+                ingredients: [
+                    "1 sheet puff pastry",
+                    "2 potatoes, diced small",
+                    "1 large onion, sliced",
+                    "150g cheddar cheese, grated",
+                    "1 tbsp butter",
+                    "Fresh thyme",
+                    "1 egg, beaten"
+                ],
+                steps: [
+                    "Boil potatoes until just tender, drain.",
+                    "Caramelise onion in butter until golden.",
+                    "Mix potatoes, onion, cheese, and thyme.",
+                    "Cut pastry into circles, fill and fold.",
+                    "Brush with egg and bake at 200°C for 25 mins."
+                ]
+            },
+            {
+                name: "Banana Pancakes",
+                time: "20 mins",
+                difficulty: "Easy",
+                servings: "2",
+                tags: ["sweet", "comfort", "quick", "pick-me-up"],
+                description: "Fluffy pancakes made with mashed banana, served with maple syrup and fresh fruit.",
+                keyIngredients: "Banana, flour, eggs, milk, maple syrup",
+                ingredients: [
+                    "1 ripe banana, mashed",
+                    "1 cup flour",
+                    "1 egg",
+                    "3/4 cup milk",
+                    "1 tsp baking powder",
+                    "Butter for cooking",
+                    "Maple syrup and berries to serve"
+                ],
+                steps: [
+                    "Mix mashed banana with egg and milk.",
+                    "Stir in flour and baking powder until just combined.",
+                    "Heat butter in a pan over medium heat.",
+                    "Pour batter to form pancakes, flip when bubbles form.",
+                    "Serve stacked with syrup and fresh berries."
+                ]
+            },
+            {
+                name: "Fresh Fruit Salad",
+                time: "10 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "sweet", "detox", "snack"],
+                description: "A vibrant mix of seasonal fruits with honey and fresh mint.",
+                keyIngredients: "Mixed fruits, honey, mint, lime juice",
+                ingredients: [
+                    "1 apple, cubed",
+                    "1 banana, sliced",
+                    "150g grapes",
+                    "150g strawberries, halved",
+                    "1 orange, segmented",
+                    "2 tbsp honey",
+                    "Fresh mint leaves",
+                    "Juice of 1 lime"
+                ],
+                steps: [
+                    "Prepare all fruits and place in a large bowl.",
+                    "Whisk honey with lime juice.",
+                    "Drizzle dressing over fruit.",
+                    "Tear mint leaves and scatter on top.",
+                    "Toss gently and serve chilled."
+                ]
+            },
+            {
+                name: "Vietnamese Summer Rolls",
+                time: "30 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["healthy", "detox", "fancy", "guests"],
+                description: "Fresh rice paper rolls filled with vegetables, herbs, and vermicelli noodles.",
+                keyIngredients: "Rice paper, vermicelli, cucumber, carrots, mint, peanut sauce",
+                ingredients: [
+                    "8 rice paper wrappers",
+                    "100g rice vermicelli, cooked",
+                    "1 cucumber, julienned",
+                    "2 carrots, julienned",
+                    "Fresh mint and coriander",
+                    "Lettuce leaves",
+                    "For sauce: peanut butter, soy sauce, lime, chilli"
+                ],
+                steps: [
+                    "Dip rice paper in warm water until pliable.",
+                    "Layer lettuce, vermicelli, vegetables, and herbs.",
+                    "Fold sides in and roll tightly.",
+                    "Make peanut sauce by mixing all sauce ingredients.",
+                    "Serve rolls with dipping sauce."
+                ]
+            },
+            {
+                name: "Achards Salad",
+                time: "20 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "savoury", "detox", "quick"],
+                description: "A tangy Mauritian pickled vegetable salad with aromatic spices.",
+                keyIngredients: "Cabbage, carrots, green beans, mustard seeds, turmeric",
+                ingredients: [
+                    "200g cabbage, shredded",
+                    "2 carrots, julienned",
+                    "100g green beans, sliced",
+                    "1 onion, sliced",
+                    "1 tsp mustard seeds",
+                    "1/2 tsp turmeric",
+                    "3 tbsp vegetable oil",
+                    "2 tbsp vinegar"
+                ],
+                steps: [
+                    "Blanch vegetables briefly and drain.",
+                    "Heat oil and fry mustard seeds until they pop.",
+                    "Add turmeric and vegetables, toss well.",
+                    "Add vinegar and season to taste.",
+                    "Serve at room temperature or chilled."
+                ]
+            },
+            {
+                name: "Red Lentil Soup",
+                time: "35 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "savoury", "detox"],
+                description: "A warming, protein-rich soup with Middle Eastern spices.",
+                keyIngredients: "Red lentils, onion, cumin, lemon, olive oil",
+                ingredients: [
+                    "200g red lentils",
+                    "1 onion, diced",
+                    "2 garlic cloves",
+                    "1 tsp cumin",
+                    "1/2 tsp paprika",
+                    "1L vegetable stock",
+                    "Juice of 1 lemon",
+                    "Fresh parsley"
+                ],
+                steps: [
+                    "Saute onion and garlic until soft.",
+                    "Add spices and cook for 1 minute.",
+                    "Add lentils and stock, bring to boil.",
+                    "Simmer 25 mins until lentils are soft.",
+                    "Blend if desired, add lemon juice and serve."
+                ]
+            },
+            {
+                name: "Oven Roasted Potatoes",
+                time: "50 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["comfort", "savoury", "easy-dinner"],
+                description: "Crispy golden potatoes roasted with herbs and garlic.",
+                keyIngredients: "Potatoes, olive oil, rosemary, garlic, sea salt",
+                ingredients: [
+                    "1kg potatoes, cubed",
+                    "4 tbsp olive oil",
+                    "4 garlic cloves, crushed",
+                    "Fresh rosemary sprigs",
+                    "Sea salt and black pepper",
+                    "Optional: paprika"
+                ],
+                steps: [
+                    "Preheat oven to 200°C.",
+                    "Toss potatoes with oil, garlic, and seasonings.",
+                    "Spread in single layer on baking tray.",
+                    "Roast for 40-45 mins, turning halfway.",
+                    "Serve hot with fresh rosemary."
+                ]
+            }
+        ];
+
+        const dinnerRecipes = [
+            {
+                name: "Vegetarian Bolognese",
+                time: "1 hr 10 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["pasta", "comfort", "easy-dinner", "savoury"],
+                description: "A rich, hearty bolognese using vegetarian mince, low in fat but full of flavour.",
+                keyIngredients: "Vegetarian mince, onion, carrots, celery, passata, spaghetti",
+                ingredients: [
+                    "2 tbsp olive oil",
+                    "1 onion, finely chopped",
+                    "2 carrots, finely chopped",
+                    "2 celery sticks, finely chopped",
+                    "1 garlic clove, crushed",
+                    "350g frozen vegetarian mince",
+                    "500ml passata",
+                    "1 vegetable stock cube",
+                    "100ml milk",
+                    "Fresh basil",
+                    "600g cooked spaghetti"
+                ],
+                steps: [
+                    "Heat oil and gently fry onion, carrots and celery until softened.",
+                    "Add garlic and vegetarian mince, fry for 2 mins.",
+                    "Add passata, stock cube and 200ml water. Bring to boil.",
+                    "Simmer for 30 mins until vegetables are tender.",
+                    "Add milk, cover and cook 10 more mins.",
+                    "Stir through basil and serve with spaghetti."
+                ]
+            },
+            {
+                name: "Vegetarian Lasagne",
+                time: "1 hr 35 mins",
+                difficulty: "Medium",
+                servings: "10",
+                tags: ["pasta", "comfort", "fancy", "guests"],
+                description: "Layers of roasted vegetables, rich tomato sauce, and creamy bechamel.",
+                keyIngredients: "Red peppers, aubergines, lasagne sheets, mozzarella, tomato sauce",
+                ingredients: [
+                    "3 red peppers",
+                    "2 aubergines, sliced",
+                    "8 tbsp olive oil",
+                    "300g lasagne sheets",
+                    "125g mozzarella",
+                    "Cherry tomatoes",
+                    "Tomato sauce (onions, garlic, tinned tomatoes, basil)",
+                    "White sauce (butter, flour, milk)"
+                ],
+                steps: [
+                    "Roast peppers and aubergines with oil at 200°C for 25 mins.",
+                    "Make tomato sauce: saute onions and garlic, add tomatoes and basil, simmer 20 mins.",
+                    "Make white sauce: melt butter, stir in flour, gradually add milk.",
+                    "Layer vegetables, tomato sauce, pasta sheets, and white sauce.",
+                    "Top with mozzarella and bake at 180°C for 45 mins."
+                ]
+            },
+            {
+                name: "Veggie Shepherd's Pie",
+                time: "1 hr",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "easy-dinner", "savoury"],
+                description: "Hearty lentil and vegetable filling topped with creamy sweet potato mash.",
+                keyIngredients: "Lentils, carrots, onion, sweet potatoes, cheddar cheese",
+                ingredients: [
+                    "1 tbsp olive oil",
+                    "1 large onion, sliced",
+                    "2 large carrots, cubed",
+                    "2 tbsp thyme",
+                    "200ml red wine",
+                    "400g tin chopped tomatoes",
+                    "410g tin green lentils",
+                    "950g sweet potatoes",
+                    "25g butter",
+                    "85g vegetarian cheddar"
+                ],
+                steps: [
+                    "Fry onion until golden, add carrots and thyme.",
+                    "Add wine, tomatoes, and stock. Simmer 10 mins.",
+                    "Add lentils with juice, simmer another 10 mins.",
+                    "Boil and mash sweet potatoes with butter.",
+                    "Put lentil mix in dish, top with mash and cheese.",
+                    "Bake at 190°C for 20-40 mins until golden."
+                ]
+            },
+            {
+                name: "Lentil Bolognese",
+                time: "50 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["pasta", "healthy", "easy-dinner", "detox"],
+                description: "A protein-rich bolognese made with lentils, perfect for a nutritious dinner.",
+                keyIngredients: "Lentils, tomatoes, carrots, spaghetti, herbs",
+                ingredients: [
+                    "175g canned lentils",
+                    "5 tomatoes or 2 cans diced tomatoes",
+                    "4 carrots, cubed",
+                    "1 onion, diced",
+                    "2 garlic cloves",
+                    "500ml vegetable broth",
+                    "500g spaghetti",
+                    "Fresh thyme and rosemary"
+                ],
+                steps: [
+                    "Drain lentils. Peel and cube carrots.",
+                    "Saute onion and garlic, add carrots.",
+                    "Add broth and tomatoes, simmer 15 mins.",
+                    "Add lentils and herbs, cook while pasta boils.",
+                    "Serve sauce over al dente spaghetti."
+                ]
+            },
+            {
+                name: "Creamy Mac & Cheese",
+                time: "20 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["pasta", "comfort", "quick", "easy-dinner"],
+                description: "Classic comfort food with a creamy cheese sauce coating tender macaroni.",
+                keyIngredients: "Macaroni, cheddar cheese, butter, milk, flour",
+                ingredients: [
+                    "500g elbow macaroni",
+                    "60g butter",
+                    "60g plain flour",
+                    "1/2 tsp salt",
+                    "Dash of pepper",
+                    "500ml milk",
+                    "225g cheddar cheese, shredded",
+                    "Paprika (optional)"
+                ],
+                steps: [
+                    "Cook macaroni according to package directions.",
+                    "Melt butter, stir in flour, salt and pepper until smooth.",
+                    "Gradually whisk in milk, boil 1-2 mins until thickened.",
+                    "Stir in cheese until melted.",
+                    "Drain pasta and mix with cheese sauce. Add paprika if desired."
+                ]
+            },
+            {
+                name: "Chilli Sin Carne",
+                time: "45 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "savoury", "easy-dinner"],
+                description: "A hearty meat-free chilli packed with beans, vegetables and warming spices.",
+                keyIngredients: "Kidney beans, black beans, tomatoes, peppers, spices",
+                ingredients: [
+                    "1 onion, diced",
+                    "2 peppers, chopped",
+                    "2 garlic cloves",
+                    "1 can kidney beans",
+                    "1 can black beans",
+                    "400g chopped tomatoes",
+                    "Cumin, paprika, chilli powder",
+                    "Rice to serve"
+                ],
+                steps: [
+                    "Saute onion and peppers until soft.",
+                    "Add garlic and spices, cook 1 min.",
+                    "Add beans and tomatoes, bring to simmer.",
+                    "Cook for 30 mins until thickened.",
+                    "Serve with rice and toppings of choice."
+                ]
+            },
+            {
+                name: "Gnocchi with Sage Butter",
+                time: "90 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["pasta", "comfort", "fancy", "guests"],
+                description: "Homemade potato gnocchi tossed in aromatic sage and brown butter.",
+                keyIngredients: "Potatoes, flour, egg, butter, sage",
+                ingredients: [
+                    "500g potatoes",
+                    "150g 00 flour",
+                    "1/2 beaten egg",
+                    "Fine salt",
+                    "Butter",
+                    "Fresh sage leaves"
+                ],
+                steps: [
+                    "Boil potatoes until tender, peel and mash while warm.",
+                    "Mix with flour, egg and salt quickly to form dough.",
+                    "Roll into finger-thick ropes, cut every 2cm.",
+                    "Press on gnocchi board or fork for grooves.",
+                    "Boil gnocchi until they float.",
+                    "Toss in pan with butter and sage until slightly crispy."
+                ]
+            },
+            {
+                name: "Mediterranean Roasted Vegetables",
+                time: "45 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "detox", "savoury", "easy-dinner"],
+                description: "Colourful roasted vegetables with herbs, served with couscous or crusty bread.",
+                keyIngredients: "Courgettes, peppers, aubergine, tomatoes, olive oil, herbs",
+                ingredients: [
+                    "2 courgettes",
+                    "2 peppers",
+                    "1 aubergine",
+                    "Cherry tomatoes",
+                    "1 red onion",
+                    "Olive oil",
+                    "Mixed herbs (oregano, thyme, rosemary)",
+                    "Feta cheese (optional)"
+                ],
+                steps: [
+                    "Preheat oven to 200°C.",
+                    "Cut all vegetables into chunks.",
+                    "Toss with olive oil, herbs, salt and pepper.",
+                    "Spread on baking tray and roast 35-40 mins.",
+                    "Serve with couscous and crumbled feta if desired."
+                ]
+            },
+            {
+                name: "Baked Feta Pasta",
+                time: "40 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["pasta", "quick", "easy-dinner", "comfort"],
+                description: "Viral TikTok sensation - roasted tomatoes and feta create a creamy pasta sauce.",
+                keyIngredients: "Cherry tomatoes, feta cheese, pasta, garlic, basil",
+                ingredients: [
+                    "400g cherry tomatoes",
+                    "200g block feta cheese",
+                    "4 tbsp olive oil",
+                    "3 garlic cloves",
+                    "400g pasta",
+                    "Fresh basil",
+                    "Salt, pepper, chilli flakes"
+                ],
+                steps: [
+                    "Place tomatoes in baking dish, nestle feta in centre.",
+                    "Drizzle with oil, add garlic, season well.",
+                    "Bake at 200°C for 25 mins until tomatoes burst.",
+                    "Cook pasta according to package.",
+                    "Mash feta and tomatoes together, mix with pasta.",
+                    "Top with fresh basil."
+                ]
+            },
+            {
+                name: "Vegetable Stir Fry",
+                time: "25 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "easy-dinner", "detox"],
+                description: "Quick and colourful stir-fried vegetables with noodles in a savoury sauce.",
+                keyIngredients: "Mixed vegetables, noodles, soy sauce, ginger, garlic",
+                ingredients: [
+                    "400g mixed vegetables (peppers, broccoli, carrots, mange tout)",
+                    "4 portions egg noodles",
+                    "3 tbsp soy sauce",
+                    "1 tbsp sesame oil",
+                    "2 garlic cloves",
+                    "Fresh ginger",
+                    "Spring onions"
+                ],
+                steps: [
+                    "Cook noodles according to package, set aside.",
+                    "Heat oil in wok, add garlic and ginger.",
+                    "Stir fry vegetables starting with hardest ones.",
+                    "Add noodles and soy sauce, toss well.",
+                    "Garnish with spring onions and serve."
+                ]
+            },
+            {
+                name: "Mushroom Risotto",
+                time: "45 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["fancy", "comfort", "guests", "savoury"],
+                description: "Creamy Italian rice dish with earthy mushrooms and parmesan.",
+                keyIngredients: "Arborio rice, mushrooms, white wine, parmesan, vegetable stock",
+                ingredients: [
+                    "300g arborio rice",
+                    "400g mixed mushrooms, sliced",
+                    "1 onion, finely diced",
+                    "150ml white wine",
+                    "1L vegetable stock, warm",
+                    "50g butter",
+                    "75g parmesan, grated",
+                    "Fresh thyme"
+                ],
+                steps: [
+                    "Saute mushrooms in butter until golden, set aside.",
+                    "Cook onion until soft, add rice and toast 2 mins.",
+                    "Add wine and stir until absorbed.",
+                    "Add stock one ladle at a time, stirring constantly.",
+                    "When rice is creamy, stir in mushrooms, butter, and parmesan.",
+                    "Season and serve immediately."
+                ]
+            },
+            {
+                name: "Aubergine Parmigiana",
+                time: "1 hr 15 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["fancy", "guests", "comfort", "savoury"],
+                description: "Layers of fried aubergine, tomato sauce, and melted mozzarella - an Italian classic.",
+                keyIngredients: "Aubergines, tomato sauce, mozzarella, parmesan, basil",
+                ingredients: [
+                    "3 large aubergines, sliced",
+                    "500ml tomato passata",
+                    "2 garlic cloves",
+                    "250g mozzarella, sliced",
+                    "50g parmesan, grated",
+                    "Fresh basil",
+                    "Olive oil for frying"
+                ],
+                steps: [
+                    "Salt aubergine slices, leave 30 mins, pat dry.",
+                    "Fry aubergine slices until golden on both sides.",
+                    "Make sauce: cook garlic in oil, add passata and basil.",
+                    "Layer aubergine, sauce, and cheeses in a baking dish.",
+                    "Bake at 180°C for 30 mins until bubbling and golden."
+                ]
+            },
+            {
+                name: "Thai Green Curry",
+                time: "35 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "easy-dinner", "savoury", "guests"],
+                description: "Aromatic coconut curry with vegetables and fragrant Thai basil.",
+                keyIngredients: "Coconut milk, green curry paste, vegetables, Thai basil",
+                ingredients: [
+                    "400ml coconut milk",
+                    "3 tbsp green curry paste",
+                    "Mixed vegetables (peppers, courgette, baby corn, mange tout)",
+                    "1 tbsp soy sauce",
+                    "1 tbsp brown sugar",
+                    "Thai basil leaves",
+                    "Jasmine rice to serve"
+                ],
+                steps: [
+                    "Fry curry paste in a little oil for 1 min.",
+                    "Add coconut milk and bring to simmer.",
+                    "Add vegetables and cook until tender.",
+                    "Season with soy sauce and sugar.",
+                    "Stir in Thai basil and serve with jasmine rice."
+                ]
+            },
+            {
+                name: "Spinach & Ricotta Cannelloni",
+                time: "1 hr 15 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["pasta", "fancy", "guests", "comfort"],
+                description: "Pasta tubes filled with creamy spinach and ricotta, baked in tomato sauce.",
+                keyIngredients: "Cannelloni tubes, spinach, ricotta, tomato sauce, parmesan",
+                ingredients: [
+                    "12 cannelloni tubes",
+                    "500g spinach",
+                    "250g ricotta",
+                    "100g parmesan, grated",
+                    "500ml tomato passata",
+                    "200ml bechamel sauce",
+                    "Nutmeg, salt, pepper"
+                ],
+                steps: [
+                    "Wilt spinach, squeeze out water, chop finely.",
+                    "Mix spinach with ricotta, half the parmesan, and nutmeg.",
+                    "Fill cannelloni tubes with the mixture.",
+                    "Spread passata in baking dish, arrange tubes on top.",
+                    "Cover with bechamel and remaining parmesan.",
+                    "Bake at 180°C for 40 mins until golden."
+                ]
+            },
+            {
+                name: "Vegetable Paella",
+                time: "50 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["fancy", "guests", "healthy", "savoury"],
+                description: "Spanish rice dish with saffron, artichokes, and roasted vegetables.",
+                keyIngredients: "Paella rice, saffron, artichokes, peppers, peas",
+                ingredients: [
+                    "350g paella rice",
+                    "1L vegetable stock",
+                    "Pinch of saffron",
+                    "1 can artichoke hearts",
+                    "2 roasted red peppers",
+                    "150g frozen peas",
+                    "1 onion, diced",
+                    "Lemon wedges"
+                ],
+                steps: [
+                    "Steep saffron in warm stock.",
+                    "Saute onion until soft, add rice and toast.",
+                    "Pour in saffron stock, arrange vegetables on top.",
+                    "Simmer without stirring for 20 mins.",
+                    "Let rest 5 mins, serve with lemon wedges."
+                ]
+            },
+            {
+                name: "Butternut Squash Curry",
+                time: "45 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "easy-dinner", "savoury"],
+                description: "Warming curry with tender butternut squash and chickpeas in a spiced sauce.",
+                keyIngredients: "Butternut squash, chickpeas, coconut milk, curry spices",
+                ingredients: [
+                    "1 butternut squash, cubed",
+                    "1 can chickpeas",
+                    "400ml coconut milk",
+                    "2 tbsp curry powder",
+                    "1 onion, diced",
+                    "2 garlic cloves",
+                    "Fresh coriander",
+                    "Naan bread to serve"
+                ],
+                steps: [
+                    "Saute onion and garlic until soft.",
+                    "Add curry powder and cook 1 min.",
+                    "Add squash and enough water to cover, simmer 15 mins.",
+                    "Add chickpeas and coconut milk, cook 10 more mins.",
+                    "Garnish with coriander and serve with naan."
+                ]
+            },
+            {
+                name: "Stuffed Portobello Mushrooms",
+                time: "35 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "fancy", "easy-dinner", "savoury"],
+                description: "Large mushrooms filled with spinach, sun-dried tomatoes, and goat cheese.",
+                keyIngredients: "Portobello mushrooms, spinach, goat cheese, sun-dried tomatoes, garlic",
+                ingredients: [
+                    "4 large portobello mushrooms",
+                    "200g spinach",
+                    "100g goat cheese",
+                    "50g sun-dried tomatoes, chopped",
+                    "2 garlic cloves, minced",
+                    "2 tbsp olive oil",
+                    "Fresh thyme"
+                ],
+                steps: [
+                    "Remove mushroom stems, brush caps with oil.",
+                    "Saute garlic and spinach until wilted.",
+                    "Mix spinach with goat cheese and sun-dried tomatoes.",
+                    "Fill mushroom caps with the mixture.",
+                    "Bake at 190°C for 20 mins until mushrooms are tender."
+                ]
+            },
+            {
+                name: "Pesto Pasta Primavera",
+                time: "25 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["pasta", "quick", "healthy", "easy-dinner"],
+                description: "Pasta tossed with fresh basil pesto and spring vegetables.",
+                keyIngredients: "Pasta, basil pesto, courgettes, peas, asparagus, cherry tomatoes",
+                ingredients: [
+                    "400g pasta",
+                    "4 tbsp basil pesto",
+                    "1 courgette, sliced",
+                    "150g asparagus, trimmed",
+                    "100g peas",
+                    "200g cherry tomatoes, halved",
+                    "Parmesan to serve"
+                ],
+                steps: [
+                    "Cook pasta according to package.",
+                    "Steam or blanch vegetables until just tender.",
+                    "Toss hot pasta with pesto.",
+                    "Add vegetables and cherry tomatoes.",
+                    "Serve with shaved parmesan."
+                ]
+            },
+            {
+                name: "Cheese & Spinach Stuffed Shells",
+                time: "55 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["pasta", "comfort", "guests", "savoury"],
+                description: "Jumbo pasta shells filled with three cheeses and spinach, baked in marinara.",
+                keyIngredients: "Jumbo pasta shells, ricotta, mozzarella, parmesan, spinach",
+                ingredients: [
+                    "24 jumbo pasta shells",
+                    "500g ricotta",
+                    "200g mozzarella, shredded",
+                    "50g parmesan, grated",
+                    "300g spinach, chopped",
+                    "500ml marinara sauce",
+                    "1 egg",
+                    "Italian herbs"
+                ],
+                steps: [
+                    "Cook shells until just al dente, drain.",
+                    "Mix ricotta, half the mozzarella, parmesan, spinach, and egg.",
+                    "Spread half the marinara in a baking dish.",
+                    "Fill shells and arrange in dish.",
+                    "Top with remaining sauce and mozzarella.",
+                    "Bake at 180°C for 30 mins until bubbly."
+                ]
+            },
+            {
+                name: "Ratatouille",
+                time: "1 hr",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["healthy", "fancy", "guests", "detox", "savoury"],
+                description: "Classic French vegetable stew with layered courgettes, aubergines, and tomatoes.",
+                keyIngredients: "Courgettes, aubergines, tomatoes, peppers, herbs de Provence",
+                ingredients: [
+                    "2 courgettes",
+                    "2 aubergines",
+                    "4 tomatoes",
+                    "2 peppers",
+                    "1 onion",
+                    "4 garlic cloves",
+                    "Herbs de Provence",
+                    "Olive oil"
+                ],
+                steps: [
+                    "Make base: cook onion, peppers, and garlic until soft.",
+                    "Slice courgettes, aubergines, and tomatoes thinly.",
+                    "Spread base in baking dish.",
+                    "Arrange sliced vegetables in overlapping pattern.",
+                    "Drizzle with oil, sprinkle herbs.",
+                    "Bake covered at 180°C for 40 mins, then uncovered 15 mins."
+                ]
+            },
+            {
+                name: "Black Bean Tacos",
+                time: "25 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["quick", "easy-dinner", "healthy", "savoury"],
+                description: "Crispy tacos filled with spiced black beans, fresh salsa, and creamy avocado.",
+                keyIngredients: "Black beans, taco shells, avocado, salsa, cheese, lime",
+                ingredients: [
+                    "2 cans black beans",
+                    "8 taco shells",
+                    "1 avocado, sliced",
+                    "Fresh salsa",
+                    "100g cheese, grated",
+                    "Sour cream",
+                    "Cumin, paprika, garlic powder",
+                    "Fresh coriander"
+                ],
+                steps: [
+                    "Mash beans with spices and heat in a pan.",
+                    "Warm taco shells according to package.",
+                    "Fill shells with seasoned beans.",
+                    "Top with avocado, salsa, cheese, and sour cream.",
+                    "Garnish with fresh coriander."
+                ]
+            },
+            {
+                name: "Caprese Salad",
+                time: "10 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["quick", "healthy", "fancy", "guests", "snack"],
+                description: "Simple Italian salad with fresh mozzarella, ripe tomatoes, and fragrant basil.",
+                keyIngredients: "Buffalo mozzarella, tomatoes, fresh basil, olive oil",
+                ingredients: [
+                    "2 balls buffalo mozzarella",
+                    "4 ripe tomatoes",
+                    "Fresh basil leaves",
+                    "Extra virgin olive oil",
+                    "Balsamic glaze",
+                    "Sea salt and black pepper"
+                ],
+                steps: [
+                    "Slice mozzarella and tomatoes into rounds.",
+                    "Arrange alternating on a platter.",
+                    "Tuck basil leaves between slices.",
+                    "Drizzle generously with olive oil.",
+                    "Season and finish with balsamic glaze."
+                ]
+            },
+            {
+                name: "Vegetable Korma",
+                time: "40 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["comfort", "easy-dinner", "savoury", "guests"],
+                description: "Mild, creamy curry with tender vegetables in a fragrant almond and coconut sauce.",
+                keyIngredients: "Mixed vegetables, coconut cream, ground almonds, korma paste",
+                ingredients: [
+                    "400g mixed vegetables (cauliflower, peas, potatoes)",
+                    "200ml coconut cream",
+                    "3 tbsp korma paste",
+                    "50g ground almonds",
+                    "1 onion, diced",
+                    "Fresh coriander",
+                    "Basmati rice and naan to serve"
+                ],
+                steps: [
+                    "Fry onion until golden, add korma paste.",
+                    "Add vegetables and enough water to cover.",
+                    "Simmer until vegetables are tender.",
+                    "Stir in coconut cream and ground almonds.",
+                    "Garnish with coriander, serve with rice and naan."
+                ]
+            },
+            {
+                name: "Veggie Wok",
+                time: "20 mins",
+                difficulty: "Easy",
+                servings: "2",
+                tags: ["healthy", "quick", "easy-dinner", "detox"],
+                description: "A quick and colourful Asian-style vegetable stir-fry with soy and sesame.",
+                keyIngredients: "Mixed vegetables, soy sauce, sesame oil, ginger, garlic",
+                ingredients: [
+                    "300g mixed vegetables (pak choi, peppers, mushrooms, bean sprouts)",
+                    "2 tbsp soy sauce",
+                    "1 tbsp sesame oil",
+                    "2 garlic cloves, minced",
+                    "1 inch fresh ginger, grated",
+                    "Sesame seeds for garnish",
+                    "Rice or noodles to serve"
+                ],
+                steps: [
+                    "Heat oil in a wok over high heat.",
+                    "Add garlic and ginger, fry for 30 seconds.",
+                    "Add vegetables starting with the firmest ones.",
+                    "Stir-fry for 5-7 minutes until tender-crisp.",
+                    "Add soy sauce, toss, and serve with sesame seeds."
+                ]
+            },
+            {
+                name: "Broccoli & Ricotta Parcels",
+                time: "45 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["fancy", "guests", "savoury"],
+                description: "Crispy filo pastry parcels filled with creamy ricotta and tender broccoli.",
+                keyIngredients: "Filo pastry, broccoli, ricotta, parmesan, lemon zest",
+                ingredients: [
+                    "8 sheets filo pastry",
+                    "300g broccoli florets",
+                    "250g ricotta",
+                    "50g parmesan, grated",
+                    "Zest of 1 lemon",
+                    "50g butter, melted",
+                    "Nutmeg, salt, pepper"
+                ],
+                steps: [
+                    "Steam broccoli until tender, chop finely.",
+                    "Mix broccoli with ricotta, parmesan, lemon zest, and seasonings.",
+                    "Layer 2 filo sheets, brushing with butter between.",
+                    "Place filling in centre, fold into parcels.",
+                    "Bake at 190°C for 20-25 mins until golden."
+                ]
+            },
+            {
+                name: "Vegetable Sushi Rolls",
+                time: "45 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["healthy", "fancy", "guests"],
+                description: "Homemade sushi rolls with fresh vegetables and pickled ginger.",
+                keyIngredients: "Sushi rice, nori, cucumber, avocado, carrot, sesame",
+                ingredients: [
+                    "300g sushi rice",
+                    "4 nori sheets",
+                    "1 cucumber, julienned",
+                    "1 avocado, sliced",
+                    "1 carrot, julienned",
+                    "Rice vinegar",
+                    "Soy sauce, wasabi, pickled ginger"
+                ],
+                steps: [
+                    "Cook sushi rice and season with rice vinegar.",
+                    "Place nori on bamboo mat, spread rice leaving 2cm border.",
+                    "Arrange vegetables in a line across the centre.",
+                    "Roll tightly using the mat, seal with water.",
+                    "Slice into pieces and serve with soy sauce."
+                ]
+            },
+            {
+                name: "Portobello Mushroom Burger",
+                time: "25 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["easy-dinner", "comfort", "savoury"],
+                description: "Juicy grilled portobello mushrooms in brioche buns with all the trimmings.",
+                keyIngredients: "Portobello mushrooms, brioche buns, cheese, lettuce, tomato",
+                ingredients: [
+                    "4 large portobello mushrooms",
+                    "4 brioche buns",
+                    "4 slices cheese",
+                    "Lettuce and tomato",
+                    "2 tbsp balsamic vinegar",
+                    "2 tbsp olive oil",
+                    "Mayonnaise, mustard"
+                ],
+                steps: [
+                    "Marinate mushrooms in balsamic and oil for 10 mins.",
+                    "Grill mushrooms for 4-5 mins each side.",
+                    "Toast buns lightly.",
+                    "Top mushrooms with cheese and grill to melt.",
+                    "Assemble burgers with all toppings."
+                ]
+            },
+            {
+                name: "Sweet Potato Waffles",
+                time: "40 mins",
+                difficulty: "Medium",
+                servings: "4",
+                tags: ["comfort", "savoury", "fancy"],
+                description: "Crispy sweet potato waffles topped with a fried egg and fresh greens.",
+                keyIngredients: "Sweet potato, flour, eggs, milk, butter",
+                ingredients: [
+                    "300g sweet potato, cooked and mashed",
+                    "200g flour",
+                    "2 eggs (plus extra for topping)",
+                    "200ml milk",
+                    "1 tsp baking powder",
+                    "Butter for cooking",
+                    "Mixed salad leaves"
+                ],
+                steps: [
+                    "Mix mashed sweet potato with flour, eggs, milk, and baking powder.",
+                    "Heat waffle iron and brush with butter.",
+                    "Cook waffles until golden and crisp.",
+                    "Fry eggs sunny-side up.",
+                    "Serve waffles topped with egg and salad."
+                ]
+            },
+            {
+                name: "Coral Lentil Dhal",
+                time: "35 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "easy-dinner", "detox"],
+                description: "Creamy Indian lentil curry with warming spices, served with homemade naan.",
+                keyIngredients: "Red lentils, coconut milk, tomatoes, garam masala, cumin",
+                ingredients: [
+                    "250g red lentils",
+                    "400ml coconut milk",
+                    "200g chopped tomatoes",
+                    "1 onion, diced",
+                    "2 garlic cloves",
+                    "1 tsp garam masala",
+                    "1 tsp cumin",
+                    "Fresh coriander, naan bread"
+                ],
+                steps: [
+                    "Saute onion and garlic until soft.",
+                    "Add spices and cook for 1 minute.",
+                    "Add lentils, tomatoes, and coconut milk.",
+                    "Simmer for 25 mins until lentils are soft.",
+                    "Garnish with coriander and serve with naan."
+                ]
+            },
+            {
+                name: "Apple & Celery Soup",
+                time: "40 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "detox", "comfort"],
+                description: "A light, refreshing soup with the subtle sweetness of apple and fresh celery.",
+                keyIngredients: "Apples, celery, onion, vegetable stock, cream",
+                ingredients: [
+                    "4 apples, peeled and chopped",
+                    "1 head celery, chopped",
+                    "1 onion, diced",
+                    "750ml vegetable stock",
+                    "100ml cream (optional)",
+                    "Fresh parsley",
+                    "Salt and white pepper"
+                ],
+                steps: [
+                    "Saute onion and celery until softened.",
+                    "Add apples and stock, bring to boil.",
+                    "Simmer for 25 mins until tender.",
+                    "Blend until smooth, stir in cream if using.",
+                    "Season and garnish with parsley."
+                ]
+            },
+            {
+                name: "Greek Spinach Tart",
+                time: "55 mins",
+                difficulty: "Medium",
+                servings: "6",
+                tags: ["fancy", "guests", "savoury"],
+                description: "A crispy filo pie filled with spinach, feta, and fresh herbs - inspired by spanakopita.",
+                keyIngredients: "Filo pastry, spinach, feta, dill, eggs",
+                ingredients: [
+                    "500g spinach",
+                    "200g feta, crumbled",
+                    "8 sheets filo pastry",
+                    "3 eggs, beaten",
+                    "Fresh dill, chopped",
+                    "100g butter, melted",
+                    "1 onion, diced"
+                ],
+                steps: [
+                    "Wilt spinach, squeeze out excess water.",
+                    "Mix spinach with feta, eggs, dill, and cooked onion.",
+                    "Layer half the filo in a buttered dish, brushing each sheet.",
+                    "Add filling, then layer remaining filo on top.",
+                    "Score top, bake at 180°C for 35-40 mins until golden."
+                ]
+            },
+            {
+                name: "Moong Dal",
+                time: "40 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "comfort", "easy-dinner", "detox"],
+                description: "A simple, nourishing Indian yellow lentil dish with gentle spices.",
+                keyIngredients: "Moong dal, turmeric, cumin, ghee, tomatoes",
+                ingredients: [
+                    "200g moong dal (split yellow lentils)",
+                    "1 tsp turmeric",
+                    "1 tsp cumin seeds",
+                    "2 tomatoes, chopped",
+                    "2 tbsp ghee or oil",
+                    "Fresh coriander",
+                    "Salt to taste",
+                    "Rice to serve"
+                ],
+                steps: [
+                    "Rinse dal and cook with turmeric until soft.",
+                    "Heat ghee and add cumin seeds until they splutter.",
+                    "Add tomatoes and cook until soft.",
+                    "Mix into dal and simmer 5 mins.",
+                    "Garnish with coriander and serve with rice."
+                ]
+            },
+            {
+                name: "Mediterranean Couscous Bowl",
+                time: "20 mins",
+                difficulty: "Easy",
+                servings: "4",
+                tags: ["healthy", "quick", "easy-dinner", "savoury"],
+                description: "Fluffy couscous topped with roasted vegetables, chickpeas, and tangy feta.",
+                keyIngredients: "Couscous, chickpeas, roasted vegetables, feta, olives",
+                ingredients: [
+                    "250g couscous",
+                    "1 can chickpeas, drained",
+                    "200g roasted vegetables",
+                    "100g feta, cubed",
+                    "50g olives",
+                    "Fresh mint and parsley",
+                    "Lemon juice and olive oil"
+                ],
+                steps: [
+                    "Pour boiling water over couscous, cover for 5 mins.",
+                    "Fluff with fork, add olive oil.",
+                    "Top with chickpeas and roasted vegetables.",
+                    "Scatter feta, olives, and fresh herbs.",
+                    "Drizzle with lemon juice and serve."
+                ]
+            }
+        ];
+
+        let activeFilters = [];
+
+        function getRandomItems(array, count) {
+            const shuffled = [...array].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        function getTagClass(tag) {
+            const tagClasses = {
+                'healthy': 'tag-healthy',
+                'quick': 'tag-quick',
+                'pasta': 'tag-pasta',
+                'comfort': 'tag-comfort',
+                'sweet': 'tag-sweet',
+                'savoury': 'tag-savoury',
+                'snack': 'tag-snack',
+                'easy-dinner': 'tag-easy-dinner',
+                'fancy': 'tag-fancy',
+                'guests': 'tag-guests',
+                'pick-me-up': 'tag-pick-me-up',
+                'detox': 'tag-detox'
+            };
+            return tagClasses[tag] || 'tag-healthy';
+        }
+
+        function getTagDisplayName(tag) {
+            const displayNames = {
+                'healthy': 'Healthy',
+                'quick': 'Quick',
+                'pasta': 'Pasta',
+                'comfort': 'Comfort',
+                'sweet': 'Sweet',
+                'savoury': 'Savoury',
+                'snack': 'Quick Snack',
+                'easy-dinner': 'Easy Dinner',
+                'fancy': 'Fancy',
+                'guests': 'Guests',
+                'pick-me-up': 'Pick-Me-Up',
+                'detox': 'Detox'
+            };
+            return displayNames[tag] || tag;
+        }
+
+        function createRecipeCard(recipe, index) {
+            const tagsHtml = recipe.tags.map(tag => {
+                return `<span class="tag ${getTagClass(tag)}">${getTagDisplayName(tag)}</span>`;
+            }).join('');
+
+            const ingredientsList = recipe.ingredients.map(ing => `<li>${ing}</li>`).join('');
+            const stepsList = recipe.steps.map(step => `<li>${step}</li>`).join('');
+
+            return `
+                <div class="recipe-card">
+                    <div>${tagsHtml}</div>
+                    <h3>${recipe.name}</h3>
+                    <div class="recipe-meta">
+                        <span class="meta-item"><span>&#9201;</span> ${recipe.time}</span>
+                        <span class="meta-item"><span>&#127860;</span> ${recipe.servings} servings</span>
+                        <span class="meta-item"><span>&#9733;</span> ${recipe.difficulty}</span>
+                    </div>
+                    <p class="recipe-description">${recipe.description}</p>
+                    <div class="ingredients-preview">
+                        <strong>Key ingredients:</strong> ${recipe.keyIngredients}
+                    </div>
+                    <button class="expand-btn" onclick="toggleRecipe('recipe-${index}')">
+                        <span>&#9660;</span> View Full Recipe
+                    </button>
+                    <div class="full-recipe" id="recipe-${index}">
+                        <h4>Ingredients</h4>
+                        <ul>${ingredientsList}</ul>
+                        <h4>Method</h4>
+                        <ol>${stepsList}</ol>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleRecipe(id) {
+            const recipe = document.getElementById(id);
+            recipe.classList.toggle('show');
+        }
+
+        function generateNewMeals() {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = new Date();
+            const dayName = days[today.getDay()];
+            const dateStr = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            document.getElementById('dayDisplay').innerHTML = `<strong>${dayName}, ${dateStr}</strong> - Today's Suggestions`;
+
+            const selectedLunches = getRandomItems(lunchRecipes, 2);
+            const selectedDinners = getRandomItems(dinnerRecipes, 2);
+
+            const lunchContainer = document.getElementById('lunchContainer');
+            const dinnerContainer = document.getElementById('dinnerContainer');
+
+            lunchContainer.innerHTML =
+                '<span class="main-pick-label">Main Pick</span>' +
+                createRecipeCard(selectedLunches[0], 'lunch-0') +
+                '<span class="backup-label">Backup Option</span>' +
+                createRecipeCard(selectedLunches[1], 'lunch-1');
+
+            dinnerContainer.innerHTML =
+                '<span class="main-pick-label">Main Pick</span>' +
+                createRecipeCard(selectedDinners[0], 'dinner-0') +
+                '<span class="backup-label">Backup Option</span>' +
+                createRecipeCard(selectedDinners[1], 'dinner-1');
+        }
+
+        function showAllRecipes() {
+            document.getElementById('dayDisplay').innerHTML = '<strong>Complete Recipe Collection</strong>';
+
+            const lunchContainer = document.getElementById('lunchContainer');
+            const dinnerContainer = document.getElementById('dinnerContainer');
+
+            lunchContainer.innerHTML = lunchRecipes.map((recipe, i) =>
+                createRecipeCard(recipe, `all-lunch-${i}`)).join('');
+            dinnerContainer.innerHTML = dinnerRecipes.map((recipe, i) =>
+                createRecipeCard(recipe, `all-dinner-${i}`)).join('');
+        }
+
+        function toggleFilter(btn) {
+            const filter = btn.dataset.filter;
+            btn.classList.toggle('active');
+
+            if (activeFilters.includes(filter)) {
+                activeFilters = activeFilters.filter(f => f !== filter);
+            } else {
+                activeFilters.push(filter);
+            }
+
+            filterRecipes();
+        }
+
+        function filterRecipes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            const filterRecipe = (recipe) => {
+                const matchesSearch = searchTerm === '' ||
+                    recipe.name.toLowerCase().includes(searchTerm) ||
+                    recipe.description.toLowerCase().includes(searchTerm) ||
+                    recipe.keyIngredients.toLowerCase().includes(searchTerm) ||
+                    recipe.ingredients.some(ing => ing.toLowerCase().includes(searchTerm));
+
+                const matchesFilters = activeFilters.length === 0 ||
+                    activeFilters.some(filter => recipe.tags.includes(filter));
+
+                return matchesSearch && matchesFilters;
+            };
+
+            const filteredLunches = lunchRecipes.filter(filterRecipe);
+            const filteredDinners = dinnerRecipes.filter(filterRecipe);
+
+            const lunchContainer = document.getElementById('lunchContainer');
+            const dinnerContainer = document.getElementById('dinnerContainer');
+
+            if (filteredLunches.length === 0) {
+                lunchContainer.innerHTML = '<div class="no-results">No lunch recipes match your search</div>';
+            } else {
+                lunchContainer.innerHTML = filteredLunches.map((recipe, i) =>
+                    createRecipeCard(recipe, `filter-lunch-${i}`)).join('');
+            }
+
+            if (filteredDinners.length === 0) {
+                dinnerContainer.innerHTML = '<div class="no-results">No dinner recipes match your search</div>';
+            } else {
+                dinnerContainer.innerHTML = filteredDinners.map((recipe, i) =>
+                    createRecipeCard(recipe, `filter-dinner-${i}`)).join('');
+            }
+
+            const totalResults = filteredLunches.length + filteredDinners.length;
+            const totalRecipes = lunchRecipes.length + dinnerRecipes.length;
+
+            if (searchTerm || activeFilters.length > 0) {
+                document.getElementById('dayDisplay').innerHTML =
+                    `<strong>Showing ${totalResults} of ${totalRecipes} recipes</strong>`;
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            activeFilters = [];
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            generateNewMeals();
+        }
+
+        // Generate meals on page load
+        generateNewMeals();
+    </script>
+</body>
+</html>
